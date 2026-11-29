@@ -9,7 +9,6 @@ swap_file_size_mb: 1024
 docker_enabled: true
 wg_pia_enabled: true
 wg_pia_mtu: "1340"
-wg_pia_location: sofia
 sing_box_enabled: true
 
 vps_wireguard:
