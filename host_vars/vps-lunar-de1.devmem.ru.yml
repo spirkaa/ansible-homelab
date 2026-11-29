@@ -1,0 +1,45 @@
+---
+snmp_syslocation: lunarcloud.ru
+
+vps_wan_interface: ens3
+
+swap_enabled: true
+swap_file_size_mb: 1024
+
+docker_enabled: true
+wg_pia_enabled: true
+wg_pia_mtu: "1340"
+wg_pia_location: sofia
+sing_box_enabled: true
+
+vps_wireguard:
+  - interface: wg1
+    description: World
+    address: 10.255.254.1/24
+    listen_port: 51820
+    mtu: 1340
+    public_key: N+/pBa/Q6KoSanuTyGiIYweh9MYzuF8naR3oB6F7SSE=
+    private_key: !vault |
+      $ANSIBLE_VAULT;1.1;AES256
+      62336162343165626332666539353463633937613165666238653138353934316239383264316266
+      3132626665626662623735643663353537663339316564610a353261656234383564636461613033
+      63366166616438353234393137306139666137623463316464333935333230393439383136353662
+      6361353061616330630a383839383065623263646664373466666536636166323365656434396163
+      61653162393865656334326430623832383863376231656439636434366433346634346266343361
+      6366323564363036323161633736353734646238653533666266
+    post_up:
+      - iptables -A FORWARD -i {{ vps_wan_interface }} -o %i -j ACCEPT
+      - iptables -A FORWARD -i %i -o {{ vps_wan_interface }} -m state --state RELATED,ESTABLISHED -j ACCEPT
+      # - iptables -t nat -A POSTROUTING -i %i -o {{ vps_wan_interface }} -j MASQUERADE
+      - iptables -A FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
+      - iptables -A FORWARD -o %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
+    post_down:
+      - iptables -D FORWARD -i {{ vps_wan_interface }} -o %i -j ACCEPT
+      - iptables -D FORWARD -i %i -o {{ vps_wan_interface }} -m state --state RELATED,ESTABLISHED -j ACCEPT
+      # - iptables -t nat -D POSTROUTING -i %i -o {{ vps_wan_interface }} -j MASQUERADE
+      - iptables -D FORWARD -i %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
+      - iptables -D FORWARD -o %i -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
+    peers:
+      - description: vps-sber1
+        allowed_ips: 10.255.254.2/32
+        public_key: fZyaKWUEe5MAHUQkiimffxV6P3IBQus091665UEN0S4=

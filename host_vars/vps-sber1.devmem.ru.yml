@@ -1,9 +1,9 @@
 ---
 snmp_syslocation: cloud.ru
 
-haproxy_enabled: true
-
 vps_wan_interface: enp3s0
+
+haproxy_enabled: true
 
 vps_wireguard:
   - interface: wg0
@@ -87,6 +87,7 @@ vps_wireguard:
   - interface: wg8
     description: World
     address: 10.255.254.2/24
+    mtu: 1340
     public_key: fZyaKWUEe5MAHUQkiimffxV6P3IBQus091665UEN0S4=
     private_key: !vault |
       $ANSIBLE_VAULT;1.1;AES256
@@ -102,16 +103,17 @@ vps_wireguard:
     pre_down:
       - ip route del default dev %i table 1045
     peers:
-      - description: vps-sd-ams
+      - description: vps-lunar-de1
         allowed_ips: 10.255.254.1/32, 0.0.0.0/0
         public_key: N+/pBa/Q6KoSanuTyGiIYweh9MYzuF8naR3oB6F7SSE=
-        endpoint: vps-sd-ams.devmem.ru:51820
+        endpoint: vps-lunar-de1.devmem.ru:51820
         persistent_keepalive: 10
 
   - interface: wg9
     description: Private connections routed through wg8
     address: 10.45.0.1/24
     listen_port: 51821
+    mtu: 1340
     public_key: IhrtOPPJFMyn3cfcQ4K+Zz+VdKv0BqnGbTmH8aaX2l8=
     private_key: !vault |
       $ANSIBLE_VAULT;1.1;AES256

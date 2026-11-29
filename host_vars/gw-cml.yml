@@ -115,13 +115,15 @@ openwrt_dhcp_leases:
     ip: 192.168.20.46
     mac: 5c:e5:0c:b7:09:80
   - id: "@host[25]"
-    name: sphome
-    ip: 192.168.20.4
-    mac: 1e:66:bc:79:2a:ab
-  - id: "@host[26]"
     name: cam1-ptz
     ip: 192.168.20.65
     mac: 30:dd:aa:a7:28:6f
+  - id: "@host[26]"
+    name: sphome-fc
+    ip: 192.168.20.4
+    mac:
+      - c2:07:af:99:67:4b
+      - 1e:66:bc:79:2a:ab
 
 openwrt_wireguard:
   - interface: wg1
@@ -150,6 +152,7 @@ openwrt_wireguard:
     firewall_zone: lan
     addresses:
       - 10.45.0.21/32
+    mtu: 1340
     public_key: LyYOESsmu3/A7bNSkZs/RUmH5McbkeUR044PLuEvagA=
     private_key: !vault |
       $ANSIBLE_VAULT;1.1;AES256

@@ -12,6 +12,7 @@ openwrt_wireguard:
     listen_port: 51821
     addresses:
       - 10.44.0.1/24
+    mtu: 1340
     public_key: 10IYGaK04ISwjBPMfxcNMfZGMfmHl+Vd9eY3ePVV3hw=
     private_key: !vault |
       $ANSIBLE_VAULT;1.1;AES256
@@ -121,6 +122,7 @@ openwrt_wireguard:
     firewall_zone: lan
     addresses:
       - 10.45.0.11/32
+    mtu: 1340
     public_key: KhTCa6XZgZlp96kKpb9grMvTkUTrXeWkis4wftsVnkM=
     private_key: !vault |
       $ANSIBLE_VAULT;1.1;AES256

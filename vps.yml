@@ -9,13 +9,22 @@
     sshd_authentication_methods: publickey
 
   roles:
+    # - role: geerlingguy.swap
+    #   when: swap_enabled | default(false) | bool
+    #   tags:
+    #     - vps
+    #     - swap
     # - { role: common/packages, tags: [vps, packages] }
     # - { role: spirkaa.zsh_prezto, tags: [vps, zsh] }
     # - { role: spirkaa.nano, tags: [vps, nano] }
     # - { role: common/motd, tags: [vps, motd] }
     # - { role: common/sshd, tags: [vps, sshd] }
     # - { role: common/snmp, tags: [vps, snmp] }
-    # - { role: common/docker, tags: [vps, docker] }
+    # - role: common/docker
+    #   when: docker_enabled | default(false) | bool
+    #   tags:
+    #     - vps
+    #     - docker
     - { role: vps, tags: [vps, vps_specific] }
     - role: sing_box
       when: sing_box_enabled | default(false) | bool

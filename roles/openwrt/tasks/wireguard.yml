@@ -28,6 +28,7 @@
       private_key: "{{ item.private_key }}"
       listen_port: "{{ item.listen_port | default(omit) }}"
       addresses: "{{ item.addresses }}"
+      mtu: "{{ item.mtu | default(omit) }}"
   notify:
     - Uci commit
     - Restart wireguard

@@ -1,6 +1,10 @@
 ---
 snmp_syslocation: sale-dedic.com
 
+vps_wan_interface: eth0
+motd_ip_interface: "{{ vps_wan_interface }}"
+
+docker_enabled: true
 wg_pia_enabled: true
 sing_box_enabled: true
 

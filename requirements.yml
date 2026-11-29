@@ -4,6 +4,7 @@ roles:
   - name: spirkaa.zsh_prezto
   - name: geerlingguy.pip
   - name: geerlingguy.docker
+  - name: geerlingguy.swap
 
 collections:
   - name: ansible.posix

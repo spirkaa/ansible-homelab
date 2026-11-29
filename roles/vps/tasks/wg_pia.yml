@@ -34,6 +34,7 @@
       PASS: "{{ wg_pia_pass }}"
       LOCAL_NETWORK: "{{ wg_pia_local_network }}"
       FIREWALL: "{{ wg_pia_firewall | string }}"
+      MTU: "{{ wg_pia_mtu | string }}"
       FWD_IFACE: "{{ wg_pia_fwd_iface }}"
       POST_UP: "{{ wg_pia_post_up }}"
     volumes:
@@ -50,3 +51,7 @@
     restart_policy: unless-stopped
     state: started
   no_log: true
+  register: _wg_pia_container
+  failed_when:
+    - not ansible_check_mode
+    - _wg_pia_container is failed

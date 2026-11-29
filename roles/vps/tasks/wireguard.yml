@@ -28,6 +28,10 @@
     chain: FORWARD
     policy: ACCEPT
   notify: save iptables
+  register: _iptables_forward
+  failed_when:
+    - not ansible_check_mode
+    - _iptables_forward is failed
 
 - name: Wireguard | Make changed instances list
   ansible.builtin.set_fact:

@@ -48,7 +48,7 @@
 
     - name: Store sing-box version
       ansible.builtin.copy:
-        content: "{{ sing_box_version }}"
+        content: "{{ sing_box_version }}\n"
         dest: "{{ ((sing_box_config | dirname), 'version') | path_join }}"
         mode: "0644"
 
@@ -77,3 +77,5 @@
     name: sing-box
     enabled: true
     state: started
+  when:
+    - not ansible_check_mode

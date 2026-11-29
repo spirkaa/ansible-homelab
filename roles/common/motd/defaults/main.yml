@@ -1,0 +1,2 @@
+---
+motd_ip_interface: "{{ ansible_facts.default_ipv4.alias }}"
