@@ -1,7 +1,7 @@
 [vps]
-vps-sd-ams.devmem.ru
 vps-sber1.devmem.ru
 vps-lunar-de1.devmem.ru
+vps-sd-ru1.devmem.ru
 
 [vps:vars]
 ansible_user=root
