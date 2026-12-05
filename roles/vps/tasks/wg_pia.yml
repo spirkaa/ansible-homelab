@@ -10,9 +10,15 @@
 
 - name: wg-pia - copy monitoring script
   ansible.builtin.template:
-    src: check_wg_pia.sh.j2
+    src: check_wg.sh.j2
     dest: /opt/check_wg_pia.sh
     mode: "0755"
+  vars:
+    wg_watchdog_interface: "{{ wg_pia_interface }}"
+    wg_watchdog_handshake_timeout: "{{ wg_pia_handshake_timeout }}"
+    wg_watchdog_restart_cmd: "docker restart {{ wg_pia_container_name }}"
+    wg_watchdog_log_tag: check_wg_pia
+    wg_watchdog_description: "wg-pia container"
 
 - name: wg-pia - create cron job for monitoring script
   ansible.builtin.cron:
