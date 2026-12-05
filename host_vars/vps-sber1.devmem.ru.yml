@@ -88,6 +88,7 @@ vps_wireguard:
     description: World
     address: 10.255.254.2/24
     mtu: 1340
+    handshake_timeout: 900
     public_key: fZyaKWUEe5MAHUQkiimffxV6P3IBQus091665UEN0S4=
     private_key: !vault |
       $ANSIBLE_VAULT;1.1;AES256
