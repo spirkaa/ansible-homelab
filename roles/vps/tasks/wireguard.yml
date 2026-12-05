@@ -51,6 +51,40 @@
     label: "{{ item.interface }}"
   loop: "{{ vps_wireguard }}"
 
+- name: Wireguard | Install jq (watchdog dependency)
+  ansible.builtin.package:
+    state: present
+    name:
+      - jq
+
+- name: Wireguard | Copy handshake watchdog script
+  ansible.builtin.template:
+    src: check_wg.sh.j2
+    dest: "/opt/check_wg_{{ item.interface }}.sh"
+    mode: "0755"
+  when: item.handshake_timeout is defined
+  vars:
+    wg_watchdog_interface: "{{ item.interface }}"
+    wg_watchdog_handshake_timeout: "{{ item.handshake_timeout }}"
+    wg_watchdog_restart_cmd: "systemctl restart wg-quick@{{ item.interface }}"
+    wg_watchdog_log_tag: "check_wg_{{ item.interface }}"
+    wg_watchdog_description: "{{ item.description | default(item.interface) }}"
+  loop_control:
+    label: "{{ item.interface }}"
+  loop: "{{ vps_wireguard }}"
+
+- name: Wireguard | Cron job for handshake watchdog
+  ansible.builtin.cron:
+    name: "check_wg_{{ item.interface }}"
+    minute: "*"
+    user: root
+    job: "/opt/check_wg_{{ item.interface }}.sh >>/var/log/check_wg_{{ item.interface }}.log 2>&1"
+    cron_file: "ansible_check_wg_{{ item.interface }}"
+  when: item.handshake_timeout is defined
+  loop_control:
+    label: "{{ item.interface }}"
+  loop: "{{ vps_wireguard }}"
+
 # - name: Wireguard | Configure iptables - forwarding from {{ vps_wan_interface }} to {{ vps_wg_interface }}
 #   ansible.builtin.iptables:
 #     chain: FORWARD
