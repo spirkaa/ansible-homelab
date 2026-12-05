@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# Restart WireGuard session for {{ wg_watchdog_description | default(wg_watchdog_interface) }}
+# if the latest handshake goes stale.
+
+set -o errexit
+set -o pipefail
+set -o nounset
+# set -o xtrace
+
+INTERFACE="{{ wg_watchdog_interface }}"
+MAX_HANDSHAKE_AGE="{{ wg_watchdog_handshake_timeout }}"
+RESTART_CMD="{{ wg_watchdog_restart_cmd }}"
+LOG_TAG="{{ wg_watchdog_log_tag }}"
+# Test seam; production path matches common/wireguard install location.
+WG_JSON="${WG_JSON:-/usr/local/bin/wg-json}"
+
+log_info()    { echo "$1" | systemd-cat -t "$LOG_TAG" -p info; }
+log_warning() { echo "$1" | systemd-cat -t "$LOG_TAG" -p warning; }
+
+# Oldest handshake across all peers; 0 = some peer never handshaked
+# or the interface is missing from wg output.
+HANDSHAKE_TS=$("$WG_JSON" | jq -r --arg iface "$INTERFACE" \
+  '(.[$iface].peers // {}) | map(.latestHandshake // 0) | (min // 0)')
+
+if [ "$HANDSHAKE_TS" -eq 0 ]; then
+  log_warning "no handshake recorded on $INTERFACE, running: $RESTART_CMD"
+  eval "$RESTART_CMD"
+  exit 0
+fi
+
+NOW=$(date +%s)
+AGE=$(( NOW - HANDSHAKE_TS ))
+
+if [ "$AGE" -gt "$MAX_HANDSHAKE_AGE" ]; then
+  log_warning "last handshake on $INTERFACE was ${AGE}s ago (threshold: ${MAX_HANDSHAKE_AGE}s), running: $RESTART_CMD"
+  eval "$RESTART_CMD"
+else
+  log_info "$INTERFACE healthy, last handshake ${AGE}s ago"
+fi
