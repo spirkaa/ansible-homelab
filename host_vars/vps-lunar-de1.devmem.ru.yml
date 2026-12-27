@@ -16,6 +16,7 @@ vps_wireguard:
     description: World
     address: 10.255.254.1/24
     listen_port: 51820
+    fwmark: 51820
     mtu: 1340
     public_key: N+/pBa/Q6KoSanuTyGiIYweh9MYzuF8naR3oB6F7SSE=
     private_key: !vault |
